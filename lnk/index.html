@@ -92,6 +92,20 @@ button{font:inherit;color:inherit}
 .list .card-domain{display:none}
 .empty{text-align:center;color:var(--muted);padding:60px 0}
 
+/* 文件夹分组 */
+.group{margin-bottom:22px}
+.group-head{display:flex;align-items:baseline;gap:8px;margin:4px 2px 10px;
+  padding-left:10px;border-left:3px solid var(--accent);cursor:pointer}
+.group-head:hover .group-name{color:var(--accent)}
+.group-name{font-weight:600;font-size:15px}
+.group-count{color:var(--muted);font-size:12px}
+.subgroup{margin:14px 0 6px}
+.subgroup-title{display:flex;align-items:center;gap:6px;margin:0 2px 8px;
+  padding:6px 10px;border-radius:8px;background:var(--hover);
+  font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
+.subgroup-title:hover{background:var(--accent-soft);color:var(--accent)}
+.subgroup-count{color:var(--muted);font-weight:400;font-size:12px}
+
 /* 移动端 */
 .menu-btn{display:none}
 @media (max-width:720px){
@@ -279,6 +293,70 @@ button{font:inherit;color:inherit}
       .map(x => x.it);
   }
 
+  /* 按文件夹两级分组（空路径归入「未分类」） */
+  function normPath(it) { return (it.path && it.path.length) ? it.path : ["未分类"]; }
+
+  function groupItems(items) {
+    const groups = new Map();
+    for (const it of items) {
+      const p = normPath(it);
+      const top = p[0];
+      if (!groups.has(top)) groups.set(top, { path: [top], items: [], subs: new Map() });
+      const g = groups.get(top);
+      if (p.length >= 2) {
+        const sub = p[1];
+        if (!g.subs.has(sub)) g.subs.set(sub, { path: p, items: [] });
+        g.subs.get(sub).items.push(it);
+      } else {
+        g.items.push(it);
+      }
+    }
+    const res = [...groups.values()];
+    res.sort((a, b) =>
+      a.path[0] === "未分类" ? 1 : b.path[0] === "未分类" ? -1
+      : a.path[0].localeCompare(b.path[0], "zh"));
+    res.forEach(g => g.subs = [...g.subs.values()]);
+    return res;
+  }
+
+  function findNode(node, path) {
+    let cur = node;
+    for (const seg of path) {
+      if (!cur.children[seg]) return null;
+      cur = cur.children[seg];
+    }
+    return cur;
+  }
+
+  function groupGridClass() { return state.view === "list" ? "list" : "cards"; }
+
+  function renderGroups(items) {
+    const groups = groupItems(items);
+    let html = "";
+    for (const g of groups) {
+      const total = g.items.length + g.subs.reduce((n, s) => n + s.items.length, 0);
+      html += `<div class="group">`;
+      html += `<div class="group-head" data-path="${escapeHtml(g.path.join("/"))}">
+        <span class="group-name">📁 ${escapeHtml(g.path[0])}</span>
+        <span class="group-count">${total} 条</span></div>`;
+      if (g.items.length) {
+        html += `<div class="${groupGridClass()}">`;
+        for (const it of g.items) html += cardHtml(it);
+        html += `</div>`;
+      }
+      for (const s of g.subs) {
+        if (!s.items.length) continue;
+        html += `<div class="subgroup">
+          <div class="subgroup-title" data-path="${escapeHtml(s.path.join("/"))}">📁 ${escapeHtml(s.path[1])} <span class="subgroup-count">· ${s.items.length}</span></div>
+          <div class="${groupGridClass()}">`;
+        for (const it of s.items) html += cardHtml(it);
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+    }
+    return html;
+  }
+
   /* 主渲染 */
   function render() {
     state.highlight = -1;
@@ -303,10 +381,22 @@ button{font:inherit;color:inherit}
       content.innerHTML = html;
       return;
     }
-    html += `<div class="${state.view === "list" ? "list" : "cards"}" id="grid">`;
-    for (const it of items) html += cardHtml(it);
-    html += `</div>`;
+    const grouped = state.axis === "folder" && !state.folder && !state.search.trim();
+    if (grouped) {
+      html += renderGroups(items);
+    } else {
+      html += `<div class="${state.view === "list" ? "list" : "cards"}" id="grid">`;
+      for (const it of items) html += cardHtml(it);
+      html += `</div>`;
+    }
     content.innerHTML = html;
+
+    content.querySelectorAll(".group-head, .subgroup-title").forEach(el => {
+      el.addEventListener("click", () => {
+        const node = findNode(ROOT, el.dataset.path.split("/"));
+        if (node) { state.axis = "folder"; state.folder = node; state.domain = null; render(); }
+      });
+    });
 
     document.querySelectorAll(".pin").forEach(btn => {
       btn.addEventListener("click", e => {
