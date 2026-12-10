@@ -1,46 +1,47 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-	<title>剪云舞影月华悠</title>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="stylesheet" href="./styles.css">
-	<link rel="stylesheet" href="./file/fonts/result.css">
-	<link rel="stylesheet" href="./kanban-girl/kanban-girl.css">
-	<link rel="shortcut icon" href="./file/666.ico">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>剪云舞影月华悠的主页</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hutao.css">
+    <link rel="stylesheet" href="./file/fonts/result.css">
+    <link rel="stylesheet" href="./kanban-girl/kanban-girl.css">
+    <link rel="shortcut icon" href="./file/666.ico">
 </head>
 <body>
-	<h1>
-		<big>剪云舞影月华悠</big><small><sup style="color: white;">的主页?</sup></small>
-	</h1>
-	<!-- <input type="text" placeholder="请输入内容(反正没用)"> -->
-	<!-- <a href="#tips">123</a> -->
-	<h2 title="虽然我没有椅子">相见就是缘分，欢迎来这坐坐</h2>
+    <h1>
+        <big>剪云舞影月华悠</big><small><sup style="color: white;">的主页?</sup></small>
+    </h1>
+    <h2 title="虽然我没有椅子">相见就是缘分，欢迎来这坐坐</h2>
 
-	<section class="profile-showcase" aria-label="联系方式">
-		<img class="profile-avatar" src="./file/touxiang.webp" width=300 title="好看吗" onclick="tp()">
-		<div class="contact-card">
-			<div class="contact-details" id="contact-details">
-				<p class="contact-label" id="contact-label">QQ：</p>
-				<p class="contact-value" id="contact-value">剪云舞影月华悠</p>
-			</div>
-			<button class="copy-button" id="copy-button" type="button">📄 复制</button>
-		</div>
-	</section>
+    <section class="profile-showcase" id="profileShowcase" aria-label="联系方式">
+        <img class="profile-avatar" src="./file/touxiang.webp" width="300" title="好看吗" onclick="tp()">
+        <div class="contact-card" id="contactCard">
+            <div class="contact-details" id="contactDetails">
+                <p class="contact-label" id="contactLabel">QQ：</p>
+                <p class="contact-value" id="contactValue">剪云舞影月华悠</p>
+            </div>
+            <button class="copy-button" id="copyButton" type="button">📄 复制</button>
+        </div>
+    </section>
 
-	<a href="./music/">听歌♪(´▽｀)</a>
-	<a href="./block-ide/">看看这里！</a>
-	<hr><!-- 这是一个水平线 -->
-	<p title="联系我提供建议 喵~">感觉缺些什么？因为还没做好呢。</p>
-	<a href="https://jywyyhy.netlify.app/send" target="_blank" rel="noopener noreferrer">给我留言</a>
-	<!-- <a id="tips"></a> -->
-	<div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
-	<!-- 看板娘 -->
-	<div id="kanban-girl"></div>
-	     <script src="https://unpkg.com/react@18/umd/react.production.min.js" onerror="loadReactFallback(this)" ></script>
-     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"onerror="loadReactDOMFallback(this)"></script>
-     <script src="./kanban-girl/kanban-girl.js"></script>
-	<!-- 看板娘 -->
-	<script  src="./script.js"></script>
+    <a href="./music/">听歌♪(´▽｀)</a>
+    <a href="./block-ide/">看看这里！</a>
+    <hr>
+    <p title="联系我提供建议 喵~">感觉缺些什么？因为还没做好呢。</p>
+    <a href="https://jywyyhy.netlify.app/send" target="_blank" rel="noopener noreferrer">给我留言</a>
+    <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
+
+    <!-- 看板娘 -->
+    <div id="kanban-girl"></div>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" onerror="loadReactFallback(this)"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" onerror="loadReactDOMFallback(this)"></script>
+    <script src="./kanban-girl/kanban-girl.js"></script>
+    <!-- 看板娘 -->
+    <script src="./script.js"></script>
 </body>
 </html>
