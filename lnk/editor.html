@@ -19,6 +19,7 @@
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg);color:var(--text);font-size:14px}
 button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
 .bar{display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--panel);
   border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:5}
 .bar strong{font-size:15px}
@@ -56,10 +57,11 @@ main{padding:14px 16px;max-width:1200px;margin:0 auto}
   <span class="spacer"></span>
   <button class="btn" id="addBtn">＋ 新增</button>
   <label class="btn">📥 导入 .url 目录<input id="importDir" type="file" webkitdirectory multiple hidden></label>
+  <button class="btn" id="rebindBtn" hidden title="重新选择要写入的文件">↔ 换文件</button>
   <button class="btn primary" id="saveBtn">💾 保存到 data.js</button>
 </div>
 <main>
-  <div class="hint">修改会实时反映在内存中，点击右上角「保存到 data.js」写回文件。导入目录时按 URL 自动去重。</div>
+  <div class="hint">修改会实时反映在内存中。首次点「保存到 data.js」需在弹窗里选中项目中的那个 data.js，授权后会记住它，之后每次保存直接写回（若浏览器不支持则降级为下载）。导入目录时按 URL 自动去重。</div>
   <div id="rows"></div>
 </main>
 <div id="toast"></div>
@@ -80,6 +82,8 @@ main{padding:14px 16px;max-width:1200px;margin:0 auto}
   const rowsEl = $("#rows");
   const filterInput = $("#filter");
   const statEl = $("#stat");
+  const saveBtn = $("#saveBtn");
+  const rebindBtn = $("#rebindBtn");
 
   function render() {
     const f = filterInput.value.trim().toLowerCase();
@@ -164,10 +168,94 @@ main{padding:14px 16px;max-width:1200px;margin:0 auto}
     toast(`导入完成：新增 ${added}，跳过重复 ${dup}${bad ? "，无法解析 " + bad : ""}`);
   });
 
-  /* 保存 */
-  $("#saveBtn").addEventListener("click", save);
+  /* =========================================================
+     File System Access API：直接覆盖项目里的 data.js
+     - 首次保存：showOpenFilePicker 选中 data.js
+     - 句柄存 IndexedDB，之后直接 createWritable() 写入
+     - 不支持时降级为下载
+     ========================================================= */
 
-  async function save() {
+  const hasPicker =
+    typeof window.showOpenFilePicker === "function" &&
+    typeof FileSystemFileHandle !== "undefined" &&
+    "createWritable" in FileSystemFileHandle.prototype;
+
+  const DB_NAME = "bookmarks-editor";
+  const STORE = "handles";
+  const KEY = "dataJs";
+  let fileHandle = null;   // 当前绑定的 data.js 句柄
+
+  /* ---- IndexedDB 存取句柄 ---- */
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error("no indexedDB"));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function getHandle() {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const req = db.transaction(STORE, "readonly").objectStore(STORE).get(KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function setHandle(h) {
+    try {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        if (h) tx.objectStore(STORE).put(h, KEY);
+        else tx.objectStore(STORE).delete(KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } catch (e) { /* IndexedDB 不可用就每次重选，不影响写入 */ }
+  }
+
+  /* ---- 选择文件 / 权限 ---- */
+  async function chooseFile() {
+    const [h] = await window.showOpenFilePicker({
+      multiple: false,
+      types: [{ description: "data.js", accept: { "text/javascript": [".js"] } }],
+    });
+    return h;
+  }
+
+  async function ensureWritePermission(handle) {
+    const opts = { mode: "readwrite" };
+    if (typeof handle.queryPermission === "function") {
+      if ((await handle.queryPermission(opts)) === "granted") return true;
+    }
+    if (typeof handle.requestPermission === "function") {
+      return (await handle.requestPermission(opts)) === "granted";
+    }
+    return false;
+  }
+
+  function refreshSaveBtn() {
+    if (!hasPicker) {
+      saveBtn.textContent = "💾 下载 data.js";
+      saveBtn.title = "当前浏览器不支持 File System Access API，将下载文件";
+      rebindBtn.hidden = true;
+      return;
+    }
+    saveBtn.textContent = fileHandle ? "💾 保存到 " + fileHandle.name : "💾 保存到 data.js";
+    saveBtn.title = fileHandle ? "直接写入 " + fileHandle.name : "首次需选中项目中的 data.js";
+    rebindBtn.hidden = !fileHandle;
+  }
+
+  function buildJs() {
     const clean = items
       .filter(it => (it.url || "").trim())
       .map(it => ({
@@ -177,25 +265,10 @@ main{padding:14px 16px;max-width:1200px;margin:0 auto}
         path: (it.path || []).filter(Boolean),
       }));
     const data = { generated: new Date().toISOString().slice(0, 10), items: clean };
-    const js = "window.BOOKMARKS = " + JSON.stringify(data, null, 2) + ";\n";
+    return "window.BOOKMARKS = " + JSON.stringify(data, null, 2) + ";\n";
+  }
 
-    if (window.showSaveFilePicker) {
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: "data.js",
-          types: [{ description: "JavaScript", accept: { "text/javascript": [".js"] } }],
-        });
-        const w = await handle.createWritable();
-        await w.write(js);
-        await w.close();
-        toast("已写回 data.js");
-        return;
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-        console.warn(err);
-      }
-    }
-    // 降级：下载
+  function fallbackDownload(js) {
     const blob = new Blob([js], { type: "text/javascript" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -207,6 +280,80 @@ main{padding:14px 16px;max-width:1200px;margin:0 auto}
     toast("已下载 data.js，请替换项目中的原文件");
   }
 
+  saveBtn.addEventListener("click", save);
+
+  async function save() {
+    const js = buildJs();
+
+    if (!hasPicker) { fallbackDownload(js); return; }
+
+    // 没有句柄时先让用户选一次
+    let h = fileHandle;
+    if (!h) {
+      try {
+        h = await chooseFile();
+      } catch (err) {
+        if (err && err.name === "AbortError") return;   // 用户取消
+        console.warn(err);
+        fallbackDownload(js);
+        return;
+      }
+    }
+
+    try {
+      if (!(await ensureWritePermission(h))) {
+        toast("未授予写入权限，保存已取消");
+        return;
+      }
+      const w = await h.createWritable();
+      await w.write(js);
+      await w.close();
+
+      if (h !== fileHandle) {
+        fileHandle = h;
+        await setHandle(h);
+        refreshSaveBtn();
+      }
+      toast("已写回 " + h.name + "，刷新页面后生效");
+    } catch (err) {
+      console.warn(err);
+      if (err && err.name === "NotFoundError") {
+        // 文件被移动/删除，清掉句柄下次重选
+        fileHandle = null;
+        await setHandle(null);
+        refreshSaveBtn();
+        toast("找不到该文件，请重新选择 data.js");
+        return;
+      }
+      fallbackDownload(js);
+    }
+  }
+
+  rebindBtn.addEventListener("click", async () => {
+    if (!hasPicker) return;
+    try {
+      const h = await chooseFile();
+      fileHandle = h;
+      await setHandle(h);
+      refreshSaveBtn();
+      toast("已绑定 " + h.name + "，之后保存直接写回");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      console.warn(err);
+      toast("无法选择文件：" + ((err && err.message) || err));
+    }
+  });
+
+  /* ---- 启动 ---- */
+  (async function init() {
+    render();
+    if (hasPicker) {
+      const h = await getHandle();
+      if (h) fileHandle = h;
+    }
+    refreshSaveBtn();
+  })();
+
   let toastTimer;
   function toast(msg) {
     const t = $("#toast");
@@ -215,8 +362,6 @@ main{padding:14px 16px;max-width:1200px;margin:0 auto}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
   }
-
-  render();
 })();
 </script>
 </body>

@@ -1,5 +1,5 @@
 window.BOOKMARKS = {
-  "generated": "2026-11-22",
+  "generated": "2026-12-21",
   "items": [
     {
       "id": "514d74bd-a3ff-40c7-89e9-445cecf23e18",
@@ -726,6 +726,206 @@ window.BOOKMARKS = {
       "path": [
         "实用工具",
         "办公效率"
+      ]
+    },
+    {
+      "id": "6804f6df-dc28-43c2-b9fb-6fc1ee19f663",
+      "title": "Spotify - Web Player",
+      "url": "https://open.spotify.com/",
+      "path": [
+        "音乐相关",
+        "音乐网站"
+      ]
+    },
+    {
+      "id": "b50ba2db-f078-4058-b4c1-6c1e146bed6e",
+      "title": "Spotify 下载器 - 下载 Spotify 曲目、播放列表和专辑为 MP3 格式",
+      "url": "https://spotidown.co/en16",
+      "path": [
+        "音乐相关",
+        "音乐工具"
+      ]
+    },
+    {
+      "id": "55c424db-46d1-4834-a3c3-52f921005a46",
+      "title": "蓝色大肥鱼（大肥鱼）— DeepSeek娘表情包与 AI 娘二创图库",
+      "url": "https://xn--pssy23gqgbz2d718b.com/",
+      "path": [
+        "资源导航"
+      ]
+    },
+    {
+      "id": "4da32141-e273-49e3-8a13-099a5cab560f",
+      "title": "真实的我——认识自我的测试",
+      "url": "https://www.arealme.com/",
+      "path": [
+        "游戏娱乐"
+      ]
+    },
+    {
+      "id": "b7580fc7-3d85-4074-93af-1ecef144e1fd",
+      "title": "florr.io",
+      "url": "https://florr.io/",
+      "path": [
+        "游戏娱乐",
+        "小游戏"
+      ]
+    },
+    {
+      "id": "a2f26624-76ed-41bb-8e97-8fb1aa3ae71f",
+      "title": "土豆史诗",
+      "url": "https://www.bilibili.com/toy/potatoepic",
+      "path": [
+        "游戏娱乐",
+        "小游戏"
+      ]
+    },
+    {
+      "id": "f8e19be0-aa44-4131-af40-b1b9b536d1e9",
+      "title": "折线节拍 Beatline",
+      "url": "https://www.bilibili.com/toy/toyarcade-1106300897-beatline/index.html",
+      "path": [
+        "游戏娱乐",
+        "小游戏"
+      ]
+    },
+    {
+      "id": "46386c6e-5fa0-4ca4-ad84-32f0a080e084",
+      "title": "Brainfuck.net - 解释器、编码器和调试器",
+      "url": "https://brainfuck.net/",
+      "path": [
+        "开发技术"
+      ]
+    },
+    {
+      "id": "4b8a09ee-0d82-4350-9bdb-eb0125acfeff",
+      "title": "中文大战代码",
+      "url": "https://logicyolo.com/",
+      "path": [
+        "开发技术"
+      ]
+    },
+    {
+      "id": "171f6971-0cfe-45b9-a3e4-23e5f3165184",
+      "title": "关于本书 - Rust语言圣经(Rust Course)",
+      "url": "https://theajack.github.io/rust/",
+      "path": [
+        "开发技术"
+      ]
+    },
+    {
+      "id": "2607ea59-60f1-4fc6-8918-99320e0c5881",
+      "title": "用户中心 - DNSHE",
+      "url": "https://my.dnshe.com/clientarea.php?language=chinese&autolang=1",
+      "path": [
+        "开发技术",
+        "云服务与部署"
+      ]
+    },
+    {
+      "id": "1831b278-005f-4066-9911-7b1540faf0dd",
+      "title": "Agnes AI Tools — 免费在线 AI 文本_图像_视频工具",
+      "url": "https://agnes-ai.online/zh",
+      "path": [
+        "开发技术",
+        "AI与大模型"
+      ]
+    },
+    {
+      "id": "6867be03-1d4e-4990-903f-fd27c9923867",
+      "title": "Freebuff_ The free coding agent",
+      "url": "https://freebuff.com/",
+      "path": [
+        "开发技术",
+        "AI与大模型"
+      ]
+    },
+    {
+      "id": "c3c94c51-125a-4f66-89a9-54eea2f11a64",
+      "title": "CURBy CU 随机信标 _科罗拉多大学博尔德分校",
+      "url": "https://random.colorado.edu/",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "7f230fd6-501d-4eae-9419-05fdda6fb9bc",
+      "title": "Favicon.im_ 即时网站图标获取器",
+      "url": "https://favicon.im/zh",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "03f1fe29-a8e7-4dfb-be40-6da9a55c4923",
+      "title": "IP纯净度检测 - IP查询·IP风险检测·原生IP·住宅IP识别 _ CleanIP",
+      "url": "https://cleanip.io/",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "39f14441-a33c-498e-9212-2a035638a79b",
+      "title": "WebIcon - 免费在线网站图标查看工具 _ 获取任意网站的Favicon图标",
+      "url": "https://webicon.cc/zh-cn/",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "cde57b12-685b-48b5-bf75-d9a9bd2bb66a",
+      "title": "图像格式检测器 - 在线免费 — Tiny-Online.Tools",
+      "url": "https://tiny-online.tools/zh/%E5%9B%BE%E5%83%8F-%E5%B7%A5%E5%85%B7/tuxiang-geshi-jiance",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "db343dda-265a-461f-818a-07ede738f332",
+      "title": "网站图标提取 - 在线工具 _ muxi.tech",
+      "url": "https://muxi.tech/tools/favicon",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "7e17a1bd-1ef8-458d-9c69-4fbb7c8a9a98",
+      "title": "计算器套件 - GeoGebra",
+      "url": "https://www.geogebra.org/calculator",
+      "path": [
+        "实用工具"
+      ]
+    },
+    {
+      "id": "cb25850e-2f18-4425-873e-7aff5c83cfa9",
+      "title": "21.最新版168-182(瞳34-35，圣章石6个）_哔哩哔哩_bilibili",
+      "url": "https://www.bilibili.com/video/BV1Bs4y1t7Y7?spm_id_from=333.788.player.switch&p=21",
+      "path": [
+        "urls_out"
+      ]
+    },
+    {
+      "id": "2d17b476-f7fd-4c27-a81a-0d3d9dd882d5",
+      "title": "【原神】枪战轮椅攻略！会开枪就可以！轻松拿满12星奖励！_游戏热门视频",
+      "url": "https://www.bilibili.com/video/BV1zv8u6NEvs?spm_id_from=333.788.videopod.sections",
+      "path": [
+        "urls_out"
+      ]
+    },
+    {
+      "id": "be4ae6db-b2ba-43e2-9dad-e688999bad3f",
+      "title": "地上2_哔哩哔哩_bilibili",
+      "url": "https://www.bilibili.com/video/BV18LtvzTEAy?spm_id_from=333.788.player.switch&vd_source=d5ff1f669ee41f4bdba8f92051b25552&p=2",
+      "path": [
+        "urls_out"
+      ]
+    },
+    {
+      "id": "2b03de5e-9503-41d8-880a-480ae1f7a85a",
+      "title": "珠星大厦(1) 共14个(1-14)无名尘灵1-7 乐园纪念币435_哔哩哔哩_bilibili",
+      "url": "https://www.bilibili.com/video/BV19kcEz8E4r?spm_id_from=333.788.videopod.episodes&p=16",
+      "path": [
+        "urls_out"
       ]
     }
   ]
