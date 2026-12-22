@@ -259,12 +259,28 @@ const officialActions = {
 function frame(now) {
   const delta = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;
-  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
   if (currentSlot && skeletons[currentSlot]) {
     const m = skeletons[currentSlot];
-    m.state.update(delta); m.state.apply(m.skeleton); m.skeleton.updateWorldTransform(physics);
-    renderer.begin(); renderer.drawSkeleton(m.skeleton, false); renderer.end();
+
+    // 1) 动画状态更新
+    m.state.update(delta);
+    m.state.apply(m.skeleton);
+
+    // 2) ⬇️ 关键：推进物理时间步（Spine 4.2 必须有这行，围巾/头发才会摆）
+    m.skeleton.update(delta);
+
+    // 3) 应用物理结果到世界变换
+    m.skeleton.updateWorldTransform(physics);
+
+    renderer.begin();
+    renderer.drawSkeleton(m.skeleton, false);
+    renderer.end();
   }
+
   requestAnimationFrame(frame);
 }
 
