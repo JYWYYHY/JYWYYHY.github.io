@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>派蒙 Spine 动画演示</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  .panel { background: white; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .panel-title { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 10px; }
+  .row { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .file-group { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .file-group input[type=file] { font-size: 12px; }
+  .status { font-size: 12px; color: #666; }
+  .status.ok { color: #2e7d32; }
+  .status.err { color: #c62828; }
+  button { padding: 6px 14px; font-size: 13px; border: 1px solid #ccc; background: #f6f6f6; border-radius: 4px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #e8e8e8; }
+  button.active { background: #1976d2; color: white; border-color: #1976d2; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  select { padding: 5px 8px; font-size: 13px; border: 1px solid #ccc; border-radius: 4px; }
+  .stage { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  canvas { display: block; width: 100%; height: 520px; border-radius: 4px;
+    background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 20px 20px; }
+  .log { font-family: ui-monospace, monospace; font-size: 12px; color: #555; background: #fafafa; padding: 8px 12px; border-radius: 4px; max-height: 120px; overflow-y: auto; margin-top: 12px; white-space: pre-wrap; }
+  .hidden { display: none !important; }
+  .radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radio-group label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎭 派蒙 Spine 动画演示</h1>
+
+  <div class="panel">
+    <div class="panel-title">📦 1. 加载资源（每个模型需同时选 .json + .atlas + .png 三个文件）</div>
+    <div class="file-group">
+      <label>main_paimeng（首页派蒙）：</label>
+      <input type="file" multiple accept=".json,.atlas,.png" data-slot="main_paimeng">
+      <span class="status" data-status="main_paimeng">未加载</span>
+    </div>
+    <div class="file-group">
+      <label>paimeng_move（入口页派蒙）：</label>
+      <input type="file" multiple accept=".json,.atlas,.png" data-slot="paimeng_move">
+      <span class="status" data-status="paimeng_move">未加载</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🎭 2. 选择当前派蒙</div>
+    <div class="row">
+      <button data-select="main_paimeng" disabled>main_paimeng</button>
+      <button data-select="paimeng_move" disabled>paimeng_move</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">⚙️ 3. 播放模式</div>
+    <div class="radio-group row">
+      <label><input type="radio" name="mode" value="official" checked> 官方模式（模拟原网页触发）</label>
+      <label><input type="radio" name="mode" value="free"> 自由模式（自己选动画）</label>
+    </div>
+
+    <div id="official-controls">
+      <div data-slot-controls="main_paimeng" class="hidden">
+        <div class="row">
+          <button data-action="enter-home">进入首页（in → animation + eye + lizi）</button>
+          <button data-action="hover-on">悬停铃铛（切 hover）</button>
+          <button data-action="hover-off">移出铃铛（切 aa）</button>
+          <button data-action="reset-main">重置</button>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:8px">
+          对应原网页的 <code>index</code> timeline（3 条 track 并行）和 <code>paimeng_hover</code> timeline（track 3 切换）
+        </div>
+      </div>
+      <div data-slot-controls="paimeng_move" class="hidden">
+        <div class="row">
+          <button data-action="play-shouche">默认（shouche 循环）</button>
+          <button data-action="play-animation">播 animation</button>
+          <button data-action="reset-move">重置</button>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:8px">
+          ⚠️ 原网页的"位置滑动"由米哈游 timeline 系统驱动（<code>main_in</code>），本地 Spine runtime 无法还原——这里只能看 Spine 动画本身
+        </div>
+      </div>
+    </div>
+
+    <div id="free-controls" class="hidden">
+      <div class="row">
+        <select id="anim-select">
+          <option value="">-- 请先选择派蒙 --</option>
+        </select>
+        <label><input type="checkbox" id="loop-check" checked> 循环</label>
+        <button data-action="play-anim">▶ 播放</button>
+        <button data-action="stop-anim">⏹ 停止</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+// ===== 工具 =====
+function log(msg) {
+  const el = document.getElementById('log');
+  el.textContent += msg + '\n';
+  el.scrollTop = el.scrollHeight;
+  console.log(msg);
+}
+
+// ===== 加载 spine-webgl 4.2 runtime（多 CDN fallback） =====
+function loadSpineRuntime() {
+  return new Promise((resolve, reject) => {
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/@esotericsoftware/spine-webgl@4.2/dist/iife/spine-webgl.js',
+      'https://unpkg.com/@esotericsoftware/spine-webgl@4.2/dist/iife/spine-webgl.js',
+      'https://cdn.jsdelivr.net/npm/@esotericsoftware/spine-webgl@4.2/dist/spine-webgl.js',
+    ];
+    let idx = 0;
+    function tryNext() {
+      if (idx >= urls.length) return reject(new Error('所有 CDN 加载失败，请检查网络或手动替换 CDN 地址'));
+      const url = urls[idx++];
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = () => {
+        if (window.spine && window.spine.SceneRenderer) {
+          log('✅ runtime 加载成功');
+          resolve();
+        } else {
+          console.warn('runtime 加载了但没 spine 对象');
+          tryNext();
+        }
+      };
+      s.onerror = () => { console.warn('CDN 失败:', url); tryNext(); };
+      document.head.appendChild(s);
+    }
+    tryNext();
+  });
+}
+
+// ===== 全局状态 =====
+let context, renderer, camera, gl;
+let skeletons = {};
+let currentSlot = null;
+let lastTime = 0;
+let physics = null;  // spine.Physics.update
+
+async function initRenderer() {
+  const canvas = document.getElementById('canvas');
+  const dpr = window.devicePixelRatio || 1;
+
+  function resize() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    if (camera) {
+      camera.setViewport(canvas.width, canvas.height);
+      fitCamera();
+    }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  gl = canvas.getContext('webgl', {
+    alpha: true,
+    premultipliedAlpha: false,
+    antialias: true
+  });
+  if (!gl) throw new Error('WebGL 初始化失败');
+
+  try {
+    context = new spine.ManagedWebGLRenderingContext(canvas, gl);
+  } catch (e) {
+    context = new spine.ManagedWebGLRenderingContext(canvas);
+  }
+  gl = context.gl || gl;
+
+  renderer = new spine.SceneRenderer(canvas, context);
+
+  // 相机：优先用 renderer 自带，否则新建
+  camera = renderer.camera || (spine.OrthoCamera
+    ? new spine.OrthoCamera(canvas.width, canvas.height)
+    : new spine.Camera(canvas.width, canvas.height));
+  if (renderer.camera !== camera) renderer.camera = camera;
+
+  physics = (spine.Physics && spine.Physics.update) ? spine.Physics.update : true;
+
+  log('✅ Renderer 初始化完成');
+}
+
+function fitCamera() {
+  if (!currentSlot || !skeletons[currentSlot]) return;
+  const model = skeletons[currentSlot];
+  const skeleton = model.skeleton;
+  skeleton.setToSetupPose();
+  skeleton.updateWorldTransform(physics);
+
+  const bounds = new spine.Vector2();
+  const size = new spine.Vector2();
+  skeleton.getBounds(bounds, size, []);
+
+  camera.position.x = bounds.x + size.x / 2;
+  camera.position.y = bounds.y + size.y / 2;
+
+  const canvas = document.getElementById('canvas');
+  const aspect = canvas.width / canvas.height;
+  const pad = 1.15;
+  let vw = size.x * pad;
+  let vh = size.y * pad;
+  if (vw / vh < aspect) vw = vh * aspect;
+  else vh = vw / aspect;
+  camera.viewportWidth = vw;
+  camera.viewportHeight = vh;
+  if (camera.update) camera.update();
+}
+
+async function loadModel(slot, files) {
+  const jsonFile = files.find(f => f.name.endsWith('.json'));
+  const atlasFile = files.find(f => f.name.endsWith('.atlas'));
+  const pngFile = files.find(f => /\.(png|jpg|jpeg|webp)$/i.test(f.name));
+  if (!jsonFile || !atlasFile || !pngFile) {
+    throw new Error('需要同时选择 .json + .atlas + 图片三个文件');
+  }
+
+  const jsonText = await jsonFile.text();
+  const atlasText = await atlasFile.text();
+  const pngBlobUrl = URL.createObjectURL(pngFile);
+
+  const img = new Image();
+  img.src = pngBlobUrl;
+  await img.decode();
+
+  // 创建 GLTexture
+  let glTexture;
+  try {
+    glTexture = new spine.GLTexture(context, img);
+  } catch (e) {
+    glTexture = new spine.GLTexture(context);
+    if (glTexture.update) glTexture.update(img);
+  }
+
+  // 创建 TextureAtlas
+  let atlas;
+  try {
+    atlas = new spine.TextureAtlas(atlasText);
+    for (const page of atlas.pages) {
+      if (page.setTexture) page.setTexture(glTexture);
+      else page.texture = glTexture;
+    }
+  } catch (e) {
+    atlas = new spine.TextureAtlas(atlasText, () => glTexture);
+  }
+
+  // 加载 skeleton
+  const atlasLoader = new spine.AtlasAttachmentLoader(atlas);
+  const skeletonJson = new spine.SkeletonJson(atlasLoader);
+  const skeletonData = skeletonJson.readSkeletonData(jsonText);
+
+  const skeleton = new spine.Skeleton(skeletonData);
+  skeleton.setToSetupPose();
+  skeleton.updateWorldTransform(physics);
+
+  const stateData = new spine.AnimationStateData(skeletonData);
+  stateData.defaultMix = 0.2;
+  const state = new spine.AnimationState(stateData);
+
+  const animations = skeletonData.animations.map(a => a.name);
+
+  skeletons[slot] = {
+    skeleton, state, stateData, skeletonData,
+    atlas, texture: glTexture,
+    animations,
+  };
+
+  log(`✅ ${slot} 加载完成：${animations.length} 个动画 → ${animations.join(', ')}`);
+  return skeletons[slot];
+}
+
+function switchTo(slot) {
+  if (!skeletons[slot]) {
+    log(`⚠️ ${slot} 还没加载`);
+    return;
+  }
+  currentSlot = slot;
+  document.querySelectorAll('[data-select]').forEach(b => {
+    b.classList.toggle('active', b.dataset.select === slot);
+  });
+  updateModeControls();
+  updateAnimSelect();
+  resetModel();
+  fitCamera();
+  log(`🎭 已切换到 ${slot}`);
+}
+
+function resetModel() {
+  if (!currentSlot) return;
+  const model = skeletons[currentSlot];
+  model.state.clearTracks();
+  model.skeleton.setToSetupPose();
+  model.skeleton.updateWorldTransform(physics);
+}
+
+function updateModeControls() {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const officialDiv = document.getElementById('official-controls');
+  const freeDiv = document.getElementById('free-controls');
+  if (mode === 'official') {
+    officialDiv.classList.remove('hidden');
+    freeDiv.classList.add('hidden');
+    document.querySelectorAll('[data-slot-controls]').forEach(el => {
+      el.classList.toggle('hidden', el.dataset.slotControls !== currentSlot);
+    });
+  } else {
+    officialDiv.classList.add('hidden');
+    freeDiv.classList.remove('hidden');
+  }
+}
+
+function updateAnimSelect() {
+  const sel = document.getElementById('anim-select');
+  sel.innerHTML = '';
+  if (!currentSlot) {
+    sel.innerHTML = '<option value="">-- 请先选择派蒙 --</option>';
+    return;
+  }
+  const model = skeletons[currentSlot];
+  model.animations.forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+}
+
+// ===== 官方模式动作 =====
+const officialActions = {
+  'enter-home': () => {
+    const m = skeletons.main_paimeng;
+    m.state.clearTracks();
+    m.state.setAnimation(0, 'in', false, 0);
+    m.state.addAnimation(0, 'animation', true, 0);
+    m.state.setAnimation(1, 'eye', true, 0.3);
+    m.state.setAnimation(2, 'lizi', true, 0.3);
+    m.state.setAnimation(3, 'aa', true, 0);
+    log('▶ main_paimeng: 进首页（track0: in→animation | track1: eye | track2: lizi | track3: aa）');
+  },
+  'hover-on': () => {
+    const m = skeletons.main_paimeng;
+    m.state.setAnimation(3, 'hover', true, 0.1);
+    log('▶ main_paimeng: 悬停铃铛（track 3 = hover，mix 0.1）');
+  },
+  'hover-off': () => {
+    const m = skeletons.main_paimeng;
+    m.state.setAnimation(3, 'aa', true, 0.1);
+    log('▶ main_paimeng: 移出铃铛（track 3 = aa，mix 0.1）');
+  },
+  'reset-main': () => {
+    resetModel();
+    log('↺ main_paimeng 重置');
+  },
+  'play-shouche': () => {
+    const m = skeletons.paimeng_move;
+    m.state.clearTracks();
+    m.state.setAnimation(0, 'shouche', true, 0);
+    log('▶ paimeng_move: shouche 循环（defaultAnimation）');
+  },
+  'play-animation': () => {
+    const m = skeletons.paimeng_move;
+    m.state.clearTracks();
+    m.state.setAnimation(0, 'animation', true, 0);
+    log('▶ paimeng_move: animation 循环');
+  },
+  'reset-move': () => {
+    resetModel();
+    log('↺ paimeng_move 重置');
+  },
+  'play-anim': () => {
+    if (!currentSlot) return;
+    const name = document.getElementById('anim-select').value;
+    if (!name) return;
+    const loop = document.getElementById('loop-check').checked;
+    const m = skeletons[currentSlot];
+    m.state.clearTracks();
+    m.state.setAnimation(0, name, loop, 0);
+    log(`▶ ${currentSlot}: ${name}（${loop ? '循环' : '一次'}）`);
+  },
+  'stop-anim': () => {
+    if (!currentSlot) return;
+    resetModel();
+    log('⏹ 停止');
+  },
+};
+
+// ===== 渲染循环 =====
+function frame(now) {
+  const delta = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  if (currentSlot && skeletons[currentSlot]) {
+    const m = skeletons[currentSlot];
+    m.state.update(delta);
+    m.state.apply(m.skeleton);
+    m.skeleton.updateWorldTransform(physics);
+
+    renderer.begin();
+    renderer.drawSkeleton(m.skeleton, false);  // 如果颜色异常（边缘发黑），改 true 试试
+    renderer.end();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+// ===== 主流程 =====
+async function main() {
+  try {
+    await loadSpineRuntime();
+    await initRenderer();
+    requestAnimationFrame(frame);
+
+    // 文件选择
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+      input.addEventListener('change', async () => {
+        const slot = input.dataset.slot;
+        const files = Array.from(input.files);
+        if (!files.length) return;
+        const statusEl = document.querySelector(`[data-status="${slot}"]`);
+        statusEl.textContent = '加载中...';
+        statusEl.className = 'status';
+        try {
+          await loadModel(slot, files);
+          statusEl.textContent = `✅ 已加载（${skeletons[slot].animations.length} 个动画）`;
+          statusEl.className = 'status ok';
+          document.querySelector(`[data-select="${slot}"]`).disabled = false;
+          if (!currentSlot) switchTo(slot);
+        } catch (err) {
+          statusEl.textContent = '❌ ' + err.message;
+          statusEl.className = 'status err';
+          console.error(err);
+        }
+      });
+    });
+
+    // 选择派蒙
+    document.querySelectorAll('[data-select]').forEach(btn => {
+      btn.addEventListener('click', () => switchTo(btn.dataset.select));
+    });
+
+    // 模式切换
+    document.querySelectorAll('input[name="mode"]').forEach(radio => {
+      radio.addEventListener('change', updateModeControls);
+    });
+
+    // 动作按钮
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = officialActions[btn.dataset.action];
+        if (action) action();
+      });
+    });
+
+  } catch (err) {
+    log('❌ 初始化失败: ' + err.message);
+    console.error(err);
+  }
+}
+
+main();
+</script>
+</body>
+</html>
